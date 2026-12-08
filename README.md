@@ -92,12 +92,32 @@ which points to split variance rather than overfitting to the test set
 (with ~200 samples, the standard error of AUC is ≈ 0.04).
 Differences between models are within this range. Cross-validated mean ± std is in progress.
 
+## Transformer follow-up
+
+The Transformer uses signed mean connectivity between 17 networks or 54 components,
+plus quantitative metadata and graph summary features. Within-group means exclude
+ROI self-connections.
+
+```bash
+python transformer_3.py --group both --steps 1000
+```
+
+Same split, seed 42. Checkpoints were selected by validation AUC.
+
+| Input | Val AUC | Test AUC |
+|---|---|---|
+| 17 networks | 0.619 | 0.661 |
+| 54 components | 0.709 | 0.766 |
+
+Metrics are saved to `dataStorage/Transformer_3_Run/<run>/`.
+
 ## Tests
 
 ```bash
 python test_graph_data.py
 python test_gnn_data.py
 python test_logistic_results.py gender
+python test_transformer_3.py
 ```
 
 ## Environment
