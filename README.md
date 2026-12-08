@@ -51,31 +51,40 @@ Outputs go to `dataStorage/`; each GNN run saves its metrics, history and curves
 
 ```mermaid
 flowchart TD
-    G["Participant graph<br/>200 nodes · weighted edges (see below)"]
-    X["Node features<br/>strength · clustering · atlas"]
-    Q["Global features<br/>demographics · questionnaires · graph summary features"]
-    C1["GCNConv → ReLU → Dropout"]
-    C2["GCNConv → ReLU"]
-    S["Concat input strength · clustering to each node"]
-    R["Readout (one of)<br/>node: flatten 200 nodes<br/>network: mean pool within 17 networks → flatten<br/>component: mean pool within 54 components → flatten"]
-    M["Linear → ReLU → Dropout"]
-    H["Concat → Dropout → Linear"]
-    TC["Signed mean connectivity<br/>17 networks or 54 components"]
-    TE["Project each connectivity row · add learned position embeddings"]
-    TA["3 Transformer blocks → LayerNorm"]
-    TR["Flatten → Dropout → Linear"]
-    TQ["Quantitative metadata · graph summary features"]
-    TM["Dropout → Linear"]
-    TS["Add logits"]
+    subgraph gnn [GNN]
+        G["Participant graph<br/>200 nodes · weighted edges (see below)"]
+        X["Node features<br/>strength · clustering · atlas"]
+        Q["Global features<br/>demographics · questionnaires · graph summary features"]
+        C1["GCNConv → ReLU → Dropout"]
+        C2["GCNConv → ReLU"]
+        S["Concat input strength · clustering to each node"]
+        R["Readout (one of)<br/>node: flatten 200 nodes<br/>network: mean pool within 17 networks → flatten<br/>component: mean pool within 54 components → flatten"]
+        M["Linear → ReLU → Dropout"]
+        H["Concat → Dropout → Linear"]
+        G --> C1
+        X --> C1
+        C1 --> C2 --> S --> R --> H
+        Q --> M --> H
+    end
+
+    subgraph transformer [Transformer]
+        TC["Signed mean connectivity<br/>17 networks or 54 components"]
+        TE["Project each connectivity row · add learned position embeddings"]
+        TA["3 Transformer blocks → LayerNorm"]
+        TR["Flatten → Dropout → Linear"]
+        TQ["Quantitative metadata · graph summary features"]
+        TM["Dropout → Linear"]
+        TS["Add logits"]
+        TC --> TE --> TA --> TR --> TS
+        TQ --> TM --> TS
+    end
+
     Y["P(female)"]
-    G --> C1
-    X --> C1
-    C1 --> C2 --> S --> R --> H
-    Q --> M --> H
     H --> Y
-    TC --> TE --> TA --> TR --> TS
-    TQ --> TM --> TS
     TS --> Y
+
+    style gnn fill:#60a5fa,fill-opacity:0.14,stroke:#60a5fa
+    style transformer fill:#34d399,fill-opacity:0.14,stroke:#34d399
 ```
 
 **GNN graph construction** (one graph per participant):
